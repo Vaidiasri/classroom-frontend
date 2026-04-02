@@ -102,8 +102,8 @@ const SubjectLists = () => {
             <h1 className="page-title mb-2">Subjects</h1>
             <div className="intro-row mb-6">
                 <p className="text-muted-foreground">Manage your classroom subjects, departments, and descriptions.</p>
-                <div className="actions-row flex flex-col sm:flex-row justify-between items-center gap-4 mt-6">
-                    <div className="search-field relative w-full sm:w-80">
+                <div className="actions-row justify-between items-center mt-6">
+                    <div className="search-field">
                         <Search className="search-icon" />
                         <input
                             type="text"
