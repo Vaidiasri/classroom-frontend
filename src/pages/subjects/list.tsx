@@ -9,7 +9,7 @@ import { Subject } from "@/types"
 import { useTable } from "@refinedev/react-table"
 import { ColumnDef } from "@tanstack/react-table"
 import { Search } from "lucide-react"
-import { useMemo, useState, useEffect } from "react"
+import { useMemo, useState, useEffect, useRef } from "react"
 
 const SubjectLists = () => {
     const [searchQuery, setSearchQuery] = useState("")
@@ -60,20 +60,38 @@ const SubjectLists = () => {
 
     const { setFilters } = subjectTable.refineCore
 
-    // Handle searching and filtering
+    // Debounce search to avoid API call per keystroke
+    const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
     useEffect(() => {
-        setFilters([
-            {
-                field: "name",
-                operator: "contains",
-                value: searchQuery || undefined,
-            },
-            {
-                field: "department",
-                operator: "eq",
-                value: selectedDepartment === "all" ? undefined : selectedDepartment,
-            },
-        ])
+        const applyFilters = (nameValue: string | undefined) => {
+            setFilters([
+                {
+                    field: "name",
+                    operator: "contains",
+                    value: nameValue,
+                },
+                {
+                    field: "department",
+                    operator: "eq",
+                    value: selectedDepartment === "all" ? undefined : selectedDepartment,
+                },
+            ])
+        }
+
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current)
+        }
+
+        debounceRef.current = setTimeout(() => {
+            applyFilters(searchQuery || undefined)
+        }, 300)
+
+        return () => {
+            if (debounceRef.current) {
+                clearTimeout(debounceRef.current)
+            }
+        }
     }, [searchQuery, selectedDepartment, setFilters])
 
     return (
@@ -81,12 +99,12 @@ const SubjectLists = () => {
             <div className="flex items-center gap-2 mb-4">
                 <Breadcrumb />
             </div>
-            <h1 className="page-title text-3xl font-bold mb-2">Subjects</h1>
+            <h1 className="page-title mb-2">Subjects</h1>
             <div className="intro-row mb-6">
                 <p className="text-muted-foreground">Manage your classroom subjects, departments, and descriptions.</p>
-                <div className="action-row flex flex-col sm:flex-row justify-between items-center gap-4 mt-6">
+                <div className="actions-row flex flex-col sm:flex-row justify-between items-center gap-4 mt-6">
                     <div className="search-field relative w-full sm:w-80">
-                        <Search className="search-icon absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Search className="search-icon" />
                         <input
                             type="text"
                             placeholder="Search by name"
